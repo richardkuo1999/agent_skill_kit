@@ -17,15 +17,16 @@ install by symlink; only the path differs.
 | tool | global skill dir | project skill dir | confidence |
 |------|------------------|-------------------|------------|
 | Kiro | `~/.kiro/skills` | `.kiro/skills` | shipped |
-| KiroCrew | `~/.kiro/crew/skills` | (none) | shipped (skill only; rules share Kiro's ~/.kiro/steering) |
+| KiroCrew | `~/.kiro/crew/skills` | `.kiro/skills` (read once the project is trusted; same dir as the kiro row, so uninstalling only one of them needs `--force`) | shipped (skill only; rules share Kiro's ~/.kiro/steering) |
 | Antigravity | `~/.gemini/config/skills` | `.agents/skills` | shipped |
 | Claude Code | `~/.claude/skills` | `.claude/skills` | shipped |
-| Codex | `~/.codex/skills` | `.agents/skills` | shipped |
+| Codex | `~/.agents/skills` | `.agents/skills` | shipped (user path corrected 2026-12 from `~/.codex/skills`; learn.chatgpt.com/docs/build-skills) |
 | Cursor | `~/.cursor/skills` | `.cursor/skills` | shipped |
 | Copilot | — | — | no skill concept |
 
-`.agents/skills/` is shared by Antigravity, Codex and Cursor. A project-level
-install there is read by all three; the refactor must not install it once per tool.
+`.agents/skills/` is shared by Antigravity, Codex and Cursor, and Kiro CLI 3.7.1+
+also reads it (plus `~/.agents/skills/`). A project-level install there is read by
+all of them; the refactor must not install it once per tool.
 Cursor also reads `.claude/skills` and `.codex/skills` for compatibility.
 
 ### Rules — two classes
@@ -48,7 +49,7 @@ Cursor global rules are intentionally not supported (decided 2026-11):
   official docs define `.cursor/rules` as project-scoped only. Not relied on.
 - A home-dir `AGENTS.md` is not documented as global either.
 So Cursor installs project rules (`.cursor/rules/*.mdc`) only; a global Cursor
-rule is set by the user by hand in Settings → Rules → User Rules. A possible
+rule is set by the user by hand in Customize → Rules (User Rules). A possible
 "pseudo-global via per-project AGENTS.md" is noted under the B-class merge work,
 not built.
 
@@ -67,14 +68,14 @@ not built.
 | always | always | always_on | `alwaysApply: true` | merged into the file | merged into copilot-instructions.md |
 | glob | fileMatch | glob | `globs:` | skipped (report) | `.github/instructions/*.instructions.md` with `applyTo:` |
 | manual | manual | manual | both empty (manual @) | skipped (report) | skipped (report) |
-| model | manual (warn) | model_decision | `description:` only | skipped (report) | skipped (report) |
+| model | auto + name/description (manual + warn if no description) | model_decision | `description:` only | skipped (report) | skipped (report) |
 
 ## B-class rule merge strategy (decided: strategy 3, "split")
 
 For a single-file tool, route each rule by its `kit_load`:
 
 - `always` → append the rule body into the tool's single file (CLAUDE.md / AGENTS.md / copilot-instructions.md).
-- `glob` → Copilot only: write `.github/instructions/<name>.instructions.md` with `applyTo:` from the rule's globs. Claude/Codex have nowhere for it → skip.
+- `glob` → Copilot only: write `.github/instructions/<name>.instructions.md` with `applyTo:` from the rule's globs. Codex has nowhere for it → skip. Claude Code does have one (`.claude/rules/*.md` and `~/.claude/rules/*.md` with a `paths:` frontmatter, code.claude.com/docs/en/memory), but the kit does not use it yet → skip (open decision).
 - `manual` / `model` → skip (a single file cannot load selectively).
 - Every skipped rule is reported per tool: which rule, which tool, why.
 
@@ -235,8 +236,11 @@ what changed; `upstream-sync` (skill) has the agent judge whether to adopt it.
 - Which tools to support first (all six, or a subset).
 - Whether to deduplicate the shared `.agents/` path across Antigravity/Codex/Cursor
   at project scope, or let the user pick one owner.
-- Codex global skill path `~/.codex/skills` is from secondary docs; verify on a
-  real Codex install before relying on it.
+- Whether Claude Code moves from B class to A class (`.claude/rules/*.md`, with
+  `paths:` for glob rules) instead of merging into CLAUDE.md.
+
+(Resolved 2026-12: the Codex user skill path is `~/.agents/skills` per
+learn.chatgpt.com/docs/build-skills; the old `~/.codex/skills` was wrong.)
 
 (Resolved: tools.tsv updates are handled by the `tools-sync` skill with the agent
 reading the docs, not a `check-tools.sh` hash scraper. See the execution-model

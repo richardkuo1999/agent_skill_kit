@@ -259,5 +259,6 @@ profile 清單呼應 kit 的 tsv 哲學：「哪個裝哪」是關係資料，�
 D14/D15 已落到程式：setup-wizard 和 upstream-sync 移除，共同流程合進 `curate`，
 兩種入口 + install + profile 合進 `kitpilot` 助手，tools-sync 保留獨立由 kitpilot 路由。
 
-pstack 兩個 agent（poteto-agent、comment-sicko）本 kit 不處理：Kiro/Antigravity 無對應
-的 subagent 格式，且 pilot 不走 subagent 派工。
+pstack 兩個 agent（poteto-agent、comment-sicko）本 kit 不處理：kit 沒有 agent 定義的安裝與
+格式轉換，且 pilot 不走 subagent 派工。各工具其實都有自訂 subagent 格式（Kiro
+`.kiro/agents/*.json`、Antigravity `.agents/agents/<name>.md`），但格式互不相同。

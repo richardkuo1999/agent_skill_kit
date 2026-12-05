@@ -4,6 +4,7 @@ Reads config/tools.tsv and config/mcp-targets.tsv, expands ~ per OS, parses kit
 frontmatter, substitutes ${KIT_SECRET:NAME}.
 """
 import csv
+import json
 import os
 import re
 from pathlib import Path
@@ -186,20 +187,33 @@ def substitute_secrets(obj, secrets: Dict[str, str]):
 # line 1 — same rule fmt_cursor already follows. marker_line is kept for call
 # compatibility; the marker text itself is KIT_MARKER.
 
-def fmt_kiro(marker_line, title, load, desc, globs, body):
+def fmt_kiro(marker_line, title, load, desc, globs, body, name=""):
+    # kit_load model -> Kiro `inclusion: auto`, which requires name + description
+    # (kiro.dev/docs/steering). Without a description auto can never match, so
+    # fall back to manual and warn (the caller prints the warning).
     incl = {"always": "always", "glob": "fileMatch", "manual": "manual",
-            "model": "manual"}[load]
-    warn = load == "model"
-    out = ["---", "title: " + title, "inclusion: " + incl]
+            "model": "auto"}[load]
+    warn = incl == "auto" and not desc
+    if warn:
+        incl = "manual"
+    # No title: line; Kiro's steering frontmatter has no title field.
+    out = ["---", "inclusion: " + incl]
+    if incl == "auto":
+        out.append("name: " + (name or title))
+        out.append("description: " + json.dumps(desc, ensure_ascii=False))
     if incl == "fileMatch":
-        out.append("fileMatchPattern: " + globs)
+        # Kiro takes one quoted glob or an array; kit globs are comma-separated
+        # (the Antigravity/Cursor form). Quote them: a bare leading * is a YAML alias.
+        pats = [p.strip() for p in globs.split(",") if p.strip()]
+        val = json.dumps(pats[0]) if len(pats) == 1 else json.dumps(pats)
+        out.append("fileMatchPattern: " + val)
     out.append("---")
     out.append("<!-- " + KIT_MARKER + " -->")
     text = "\n".join(out) + "\n" + body
     return text, (title if warn else None)
 
 
-def fmt_antigravity(marker_line, title, load, desc, globs, body):
+def fmt_antigravity(marker_line, title, load, desc, globs, body, name=""):
     tr = {"always": "always_on", "glob": "glob", "manual": "manual",
           "model": "model_decision"}[load]
     out = ["---", "trigger: " + tr]
@@ -212,7 +226,7 @@ def fmt_antigravity(marker_line, title, load, desc, globs, body):
     return "\n".join(out) + "\n" + body, None
 
 
-def fmt_cursor(marker_line, title, load, desc, globs, body):
+def fmt_cursor(marker_line, title, load, desc, globs, body, name=""):
     # .mdc must start with the frontmatter ---, so the marker goes in an HTML
     # comment after the closing ---, not on line 1.
     out = ["---"]

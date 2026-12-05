@@ -13,7 +13,7 @@ Sources: each tool's official docs or community-verified posts.
 | Antigravity | `%USERPROFILE%\.gemini\config\skills` | `%USERPROFILE%\.gemini\config\rules` | `%USERPROFILE%\.gemini\config\mcp_config.json` |
 | Cursor | `%USERPROFILE%\.cursor\skills` | (no file-based global) | `%USERPROFILE%\.cursor\mcp.json` |
 | Claude Code | `%USERPROFILE%\.claude\skills` | `%USERPROFILE%\.claude\CLAUDE.md` | `%USERPROFILE%\.claude.json` |
-| Codex | `%USERPROFILE%\.codex\skills` | `%USERPROFILE%\.codex\AGENTS.md` | `%USERPROFILE%\.codex\config.toml` |
+| Codex | `%USERPROFILE%\.agents\skills` | `%USERPROFILE%\.codex\AGENTS.md` | `%USERPROFILE%\.codex\config.toml` |
 
 ## Project paths
 

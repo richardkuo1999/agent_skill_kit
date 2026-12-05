@@ -75,10 +75,10 @@ def _install_rules(t, row, args, root, marker_line):
             if out.exists() and kitlib.KIT_MARKER not in out.read_text(encoding="utf-8"):
                 print("SKIP {}: {} (hand-written, not overwriting)".format(t, name)); continue
             text, warn = fmt(marker_line, title, load, fm.get("description", ""),
-                             fm.get("globs", ""), body)
+                             fm.get("globs", ""), body, name=name)
             if warn:
-                print("WARN {}: Kiro has no model_decision; installed as manual".format(warn),
-                      file=sys.stderr)
+                print("WARN {}: kit_load model needs a description for Kiro inclusion: auto; "
+                      "installed as manual".format(warn), file=sys.stderr)
             out.write_text(text, encoding="utf-8")
             print("OK   {}: {} ({})".format(t, name, load))
 

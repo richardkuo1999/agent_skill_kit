@@ -48,10 +48,17 @@ choice, do not default to "import/adopt as-is":
   `diff --rule <local_name>` for rules). It writes `mine-vs-base.diff` (your edits),
   `theirs-vs-base.diff` (upstream edits) and a three-way `merged/` (CONFLICT files keep
   `<<<<<<<` markers). Summarize the two diffs separately.
+- **Manual-only skill**: if the upstream SKILL.md sets `disable-model-invocation`,
+  tell the user that Kiro, KiroCrew and Antigravity do not support that field, so
+  once installed there the AI may invoke the skill on its own. Cursor and Claude
+  Code support it; Codex uses `allow_implicit_invocation: false` in
+  `agents/openai.yaml` instead. Ask whether to reword the `description` so it
+  triggers less often in the tools that ignore the field.
 
 Present ONE table: item, change type (new/changed/removed), one-line effect, overlap
 or process impact (or "-"), compatible with Kiro/Antigravity (needs rewrite for
-Cursor/Claude-only features?), your recommendation. Then wait for the user's decision
+Cursor/Claude-only features? sets `disable-model-invocation`, which Kiro, KiroCrew
+and Antigravity ignore?), your recommendation. Then wait for the user's decision
 on each: adopt / merge / replace / compose / skip / defer.
 
 ## Step 2 — Apply each approved item

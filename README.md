@@ -114,23 +114,24 @@ skill 預設符號連結，`git pull` 即同步。symlink 建不了（如 Window
 | | 工具 | 全域 | 專案 |
 |---|---|---|---|
 | skill | Kiro | `~/.kiro/skills/` | `<project>/.kiro/skills/` |
-| skill | KiroCrew | `~/.kiro/crew/skills/` ¹ | （無專案層級） |
+| skill | KiroCrew | `~/.kiro/crew/skills/` ¹ | `<project>/.kiro/skills/` ¹ |
 | skill | Antigravity | `~/.gemini/config/skills/` | `<project>/.agents/skills/` |
 | skill | Cursor | `~/.cursor/skills/` | `<project>/.cursor/skills/` |
 | skill | Claude Code | `~/.claude/skills/` | `<project>/.claude/skills/` |
-| skill | Codex | `~/.codex/skills/` | `<project>/.agents/skills/` |
+| skill | Codex | `~/.agents/skills/` ² | `<project>/.agents/skills/` |
 | rule | Kiro | `~/.kiro/steering/` | `<project>/.kiro/steering/` |
 | rule | Antigravity | `~/.gemini/config/rules/` | `<project>/.agents/rules/` |
 | rule | Cursor | （無檔案式全域）³ | `<project>/.cursor/rules/*.mdc` |
 | rule | Claude Code | `~/.claude/CLAUDE.md`（合併）⁴ | `<project>/CLAUDE.md`（合併）⁴ |
 | rule | Codex | `~/.codex/AGENTS.md`（合併）⁴ | `<project>/AGENTS.md`（合併）⁴ |
 | MCP | Kiro | `~/.kiro/settings/mcp.json` | `<project>/.kiro/settings/mcp.json` |
-| MCP | Antigravity | `~/.gemini/config/mcp_config.json` | （由 app 管理） |
+| MCP | Antigravity | `~/.gemini/config/mcp_config.json` | `<project>/.agents/mcp_config.json` |
 | MCP | Cursor | `~/.cursor/mcp.json` | `<project>/.cursor/mcp.json` |
 | MCP | Claude Code | `~/.claude.json` | `<project>/.mcp.json` |
 | MCP | Codex | `~/.codex/config.toml` | `<project>/.codex/config.toml` |
 
-¹ KiroCrew 的 skill 與 Kiro IDE 不同目錄；rule 共用 Kiro 的 `~/.kiro/steering/`，裝 kiro 即涵蓋，kirocrew 不另裝 rule。
+¹ KiroCrew 的全域 skill 與 Kiro 不同目錄；專案 skill 讀 `<project>/.kiro/skills/`（需先信任該專案），和 kiro 專案層級同一處，裝 kiro 或 kirocrew 其中一個即涵蓋兩者。只 uninstall 其中一個時，kit 會提示目錄共用並略過，確認另一個工具不用再加 `--force`。rule 共用 Kiro 的 `~/.kiro/steering/`，裝 kiro 即涵蓋，kirocrew 不另裝 rule。
+² Codex 官方的使用者 skill 目錄是 `~/.agents/skills/`。Cursor 與 Kiro CLI（3.7.1 起）也讀這個目錄，裝 codex 全域 skill 時這些工具會看到同一份。
 ³ Cursor 全域 rule 走它的 User Rules UI，不是檔案，全域 rule 安裝會略過。
 ⁴ Claude/Codex 的 rule 是單一檔，kit 只合併 `kit_load: always` 的 rule（glob/manual/model 略過），你手寫的其餘內容保留。
 
@@ -201,8 +202,8 @@ repo 可公開，密鑰只放 gitignored 的 `config/secrets.env`，repo 內用 
 - 各工具的 subagent、slash command、plugin 機制不同。標 ⚠ 的 skill 匯入後要改寫，改寫留在本地副本，上游變更時 `curate` 會提醒衝突。
 - Antigravity 的 skill 與 rule 路徑依官方文件（[skills](https://antigravity.google/docs/skills)、[rules](https://antigravity.google/docs/rules)）設定，尚未在 Antigravity 實機驗證。
 - `rules/` 目前是空的。這個 kit 只提供 rule 管理工具，實際要帶哪些 rule 由你之後決定。
-- Kiro 的 `fileMatchPattern`（glob rule）確切語法尚未確認，第一次裝 glob rule 時要驗證。
-- Antigravity 全域 always_on rule 共用 20,000 token 預算，超過會被降級為指標。rule 不要放太多常駐的。
+- Kiro 的 `fileMatchPattern` 接受單一 glob 或陣列；kit 把逗號分隔的 `globs` 轉成加引號的字串或陣列。
+- Antigravity 的全域 rule 與 always_on rule 共用 20,000 token 預算，超過時最大的檔會被降級為指標；單一 rule 檔超過 24,000 bytes 會被截斷。rule 不要放太多常駐的。
 - `kit.py` 只實測過 Python 3.6.9 與 3.12，其他版本未測。尚未在實機 Windows 驗證（symlink 退回複製、各工具路徑），第一次在 Windows 用時要確認。
 
 ## 授權

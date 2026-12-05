@@ -84,6 +84,10 @@ def main():
             "---\nkit_load: always\ntitle: Smoke Always\ndescription: d\n---\nalways body\n")
         (sb / "rules" / "smoke-glob.md").write_text(
             '---\nkit_load: glob\nglobs: "*.ts"\ndescription: d\n---\nglob body\n')
+        (sb / "rules" / "smoke-model.md").write_text(
+            "---\nkit_load: model\ndescription: pick me: when needed\n---\nmodel body\n")
+        (sb / "rules" / "smoke-model-nodesc.md").write_text(
+            "---\nkit_load: model\n---\nmodel body\n")
         (sb / "config" / "mcp").mkdir(parents=True, exist_ok=True)
         (sb / "config" / "mcp" / "smoke.json").write_text(
             '{"command":"npx","args":["-y","smoke"],'
@@ -96,7 +100,7 @@ def main():
         # skills: every tool with a skill dir
         for rel in (".kiro/skills/smoke-skill", ".gemini/config/skills/smoke-skill",
                     ".cursor/skills/smoke-skill", ".claude/skills/smoke-skill",
-                    ".codex/skills/smoke-skill", ".kiro/crew/skills/smoke-skill"):
+                    ".agents/skills/smoke-skill", ".kiro/crew/skills/smoke-skill"):
             p = home / rel
             check(p.exists() or p.is_symlink(), "skill present: " + rel)
 
@@ -107,7 +111,22 @@ def main():
         check("inclusion: always" in kiro_rule, "kiro rule inclusion")
         check("trigger: always_on" in ag_rule, "antigravity rule trigger")
         check(kiro_rule.startswith("---"), "kiro rule frontmatter at line 1")
+        check("title:" not in kiro_rule.split("\n---", 1)[0], "kiro rule has no title field")
         check(ag_rule.startswith("---"), "antigravity rule frontmatter at line 1")
+        # Kiro: model -> inclusion auto with name + description; no description
+        # falls back to manual; fileMatchPattern is quoted (bare * is a YAML alias)
+        # and a comma list becomes an array.
+        km = (home / ".kiro/steering/smoke-model.md").read_text()
+        check("inclusion: auto" in km and "name: smoke-model" in km
+              and 'description: "pick me: when needed"' in km, "kiro model -> auto")
+        check("inclusion: manual" in (home / ".kiro/steering/smoke-model-nodesc.md").read_text(),
+              "kiro model without description -> manual")
+        check('fileMatchPattern: "*.ts"' in (home / ".kiro/steering/smoke-glob.md").read_text(),
+              "kiro fileMatchPattern quoted")
+        sys.path.insert(0, str(sb))
+        import kitlib as _kl
+        multi, _ = _kl.fmt_kiro("", "t", "glob", "", "*.ts, src/**/*.tsx", "b")
+        check('fileMatchPattern: ["*.ts", "src/**/*.tsx"]' in multi, "kiro comma globs -> array")
 
         # rules B-class merge: always in, glob out
         claude = (home / ".claude/CLAUDE.md").read_text()
